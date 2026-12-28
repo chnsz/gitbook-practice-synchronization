@@ -187,7 +187,7 @@ This section contains the following best practices:
 	}
 }
 
-func TestPatchServiceIndexAcceptsSingularBestPracticeList(t *testing.T) {
+func TestPatchServiceIndexRejectsSingularBestPracticeList(t *testing.T) {
 	base := `# Introduction
 
 ## Best Practice List
@@ -203,18 +203,18 @@ This section contains the following best practices:
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Count(got, "## Best Practice") != 1 {
-		t.Fatalf("must keep the existing singular heading and not append a second list:\n%s", got)
+	oldHeading := strings.Index(got, "## Best Practice List")
+	canonical := strings.Index(got, "## Best Practices List")
+	inserted := strings.Index(got, "(resource_group.md)")
+	if canonical < 0 {
+		t.Fatalf("missing canonical list heading after ignoring the old singular heading:\n%s", got)
 	}
-	if !strings.Contains(got, "## Best Practice List") {
-		t.Fatalf("existing heading rewritten:\n%s", got)
-	}
-	if !strings.Contains(got, "(resource_group.md)") {
-		t.Fatalf("missing inserted practice:\n%s", got)
+	if oldHeading >= 0 && inserted > oldHeading && inserted < canonical {
+		t.Fatalf("must not insert under the old singular heading:\n%s", got)
 	}
 	files := nav.PracticeFilesFromIndex(got, nav.EnUS)
-	if len(files) != 3 {
-		t.Fatalf("PracticeFilesFromIndex=%v", files)
+	if len(files) != 1 || files[0] != "resource_group.md" {
+		t.Fatalf("PracticeFilesFromIndex must read only the canonical list, got %v", files)
 	}
 }
 

@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/chnsz/gitbook-practice-synchronization/internal/model"
+	"github.com/chnsz/gitbook-practice-synchronization/internal/nav"
 )
 
 var (
@@ -17,6 +18,7 @@ var (
 	hclResourceDataRe = regexp.MustCompile(`(?m)^\s*(resource|data)\s+"`)
 	mdLinkTextRe      = regexp.MustCompile(`\[([^\]]+)\]\([^)]+\)`)
 	dataSourceTypeRe  = regexp.MustCompile(`(?i)(?:data\.)?huaweicloud_[a-z0-9_]+`)
+	indexListItemRe   = regexp.MustCompile(`^\*\s+\[[^\]]+\]\([^)]+\.md\)\s+-\s+(.+)$`)
 )
 
 // PrepareRelPath returns the relative link from a practice body to prepare_before_deploy.md.
@@ -155,7 +157,7 @@ func validateOnePracticeBody(content string, chinese bool, slug, service string)
 	if err := validateRegionComments(content, chinese); err != nil {
 		return err
 	}
-	return validateSourceAnchor(content, chinese, h1, service)
+	return validateSourceAnchor(content, chinese, h1, service, slug)
 }
 
 func validateLeadIn(section string, chinese, hasRes, hasDS bool) error {
@@ -288,7 +290,7 @@ func validateUniqueVariables(content string) error {
 	return nil
 }
 
-func validateSourceAnchor(content string, chinese bool, h1, service string) error {
+func validateSourceAnchor(content string, chinese bool, h1, service, slug string) error {
 	if chinese {
 		found := false
 		for _, m := range mdLinkTextRe.FindAllStringSubmatch(content, -1) {
@@ -299,6 +301,9 @@ func validateSourceAnchor(content string, chinese bool, h1, service string) erro
 			found = true
 			if !anchorHasServiceName(text, service) {
 				return fmt.Errorf("Chinese source anchor must include the service name")
+			}
+			if err := validateNestedDMSAnchor(text, slug); err != nil {
+				return err
 			}
 		}
 		if !found {
@@ -332,6 +337,34 @@ func validateSourceAnchor(content string, chinese bool, h1, service string) erro
 		if !anchorHasServiceName(rest, service) {
 			return fmt.Errorf("English source anchor must include the service name")
 		}
+		if err := validateNestedDMSAnchor(rest, slug); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func nestedDMSProduct(slug string) string {
+	slug = strings.ToLower(strings.TrimSpace(slug))
+	switch {
+	case strings.HasPrefix(slug, "kafka/"):
+		return "kafka"
+	case strings.HasPrefix(slug, "rabbitmq/"):
+		return "rabbitmq"
+	case strings.HasPrefix(slug, "rocketmq/"):
+		return "rocketmq"
+	default:
+		return ""
+	}
+}
+
+func validateNestedDMSAnchor(anchor, slug string) error {
+	product := nestedDMSProduct(slug)
+	if product == "" {
+		return nil
+	}
+	if !strings.Contains(strings.ToLower(anchor), product) {
+		return fmt.Errorf("nested DMS source anchor must include %s", product)
 	}
 	return nil
 }
@@ -618,11 +651,20 @@ func countParagraphs(section string) int {
 }
 
 func requireIndexListItems(content string) error {
+	found := false
 	for _, line := range strings.Split(content, "\n") {
-		trim := strings.TrimSpace(line)
-		if strings.HasPrefix(trim, "* [") && strings.Contains(trim, "](") && strings.Contains(trim, ".md)") && strings.Contains(trim, " - ") {
-			return nil
+		m := indexListItemRe.FindStringSubmatch(strings.TrimSpace(line))
+		if m == nil {
+			continue
+		}
+		found = true
+		one := strings.TrimSpace(m[1])
+		if nav.IsWeakOneLiner(one) {
+			return fmt.Errorf("index list one-liner must use product language without huaweicloud_ or leftover data., got %q", one)
 		}
 	}
-	return fmt.Errorf("index list items must use '* [H1](file.md) - description'")
+	if !found {
+		return fmt.Errorf("index list items must use '* [H1](file.md) - description'")
+	}
+	return nil
 }

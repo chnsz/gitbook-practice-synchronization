@@ -479,6 +479,54 @@ Refer to the [Preparation Before Deploying Huawei Cloud Resources](../../introdu
 	if err := ai.ValidatePracticeBodies(kafkaOK, "dms", "kafka/instance_configuration"); err != nil {
 		t.Fatalf("Kafka anchors with DMS service name should pass: %v", err)
 	}
+
+	kafkaDMSOnlyZH := stringsReplace(kafkaZH, "实例配置最佳实践源码参考", "DMS实例配置最佳实践源码参考")
+	kafkaDMSOnlyEN := stringsReplace(kafkaEN, "Best Practice Source Code Reference For Instance Configuration", "Best Practice Source Code Reference For DMS Instance Configuration")
+	kafkaDMSOnly := []model.DocFileChange{
+		{Path: "docs/zh-cn/best-practices/dms/kafka/instance_configuration.md", Content: kafkaDMSOnlyZH},
+		{Path: "docs/en-us/best-practices/dms/kafka/instance_configuration.md", Content: kafkaDMSOnlyEN},
+	}
+	if err := ai.ValidatePracticeBodies(kafkaDMSOnly, "dms", "kafka/instance_configuration"); err == nil {
+		t.Fatal("expected nested Kafka source anchors without Kafka to fail")
+	}
+
+	rabbitZH := stringsReplace(kafkaZH, "# 部署Kafka实例配置", "# 部署RabbitMQ基础实例")
+	rabbitZH = stringsReplace(rabbitZH, "实例配置最佳实践源码参考", "DMS RabbitMQ基础实例最佳实践源码参考")
+	rabbitEN := stringsReplace(kafkaEN, "# Deploy Kafka Instance Configuration", "# Deploy RabbitMQ Basic Instance")
+	rabbitEN = stringsReplace(rabbitEN, "Best Practice Source Code Reference For Instance Configuration", "Best Practice Source Code Reference For DMS RabbitMQ Basic Instance")
+	rabbitOK := []model.DocFileChange{
+		{Path: "docs/zh-cn/best-practices/dms/rabbitmq/basic_instance.md", Content: rabbitZH},
+		{Path: "docs/en-us/best-practices/dms/rabbitmq/basic_instance.md", Content: rabbitEN},
+	}
+	if err := ai.ValidatePracticeBodies(rabbitOK, "dms", "rabbitmq/basic_instance"); err != nil {
+		t.Fatalf("RabbitMQ anchors with DMS and RabbitMQ should pass: %v", err)
+	}
+	rabbitDMSOnly := []model.DocFileChange{
+		{Path: "docs/zh-cn/best-practices/dms/rabbitmq/basic_instance.md", Content: stringsReplace(rabbitZH, "DMS RabbitMQ基础实例最佳实践源码参考", "DMS基础实例最佳实践源码参考")},
+		{Path: "docs/en-us/best-practices/dms/rabbitmq/basic_instance.md", Content: stringsReplace(rabbitEN, "Best Practice Source Code Reference For DMS RabbitMQ Basic Instance", "Best Practice Source Code Reference For DMS Basic Instance")},
+	}
+	if err := ai.ValidatePracticeBodies(rabbitDMSOnly, "dms", "rabbitmq/basic_instance"); err == nil {
+		t.Fatal("expected nested RabbitMQ source anchors without RabbitMQ to fail")
+	}
+
+	rocketZH := stringsReplace(kafkaZH, "# 部署Kafka实例配置", "# 部署RocketMQ基础实例")
+	rocketZH = stringsReplace(rocketZH, "实例配置最佳实践源码参考", "DMS RocketMQ基础实例最佳实践源码参考")
+	rocketEN := stringsReplace(kafkaEN, "# Deploy Kafka Instance Configuration", "# Deploy RocketMQ Basic Instance")
+	rocketEN = stringsReplace(rocketEN, "Best Practice Source Code Reference For Instance Configuration", "Best Practice Source Code Reference For DMS RocketMQ Basic Instance")
+	rocketOK := []model.DocFileChange{
+		{Path: "docs/zh-cn/best-practices/dms/rocketmq/basic_instance.md", Content: rocketZH},
+		{Path: "docs/en-us/best-practices/dms/rocketmq/basic_instance.md", Content: rocketEN},
+	}
+	if err := ai.ValidatePracticeBodies(rocketOK, "dms", "rocketmq/basic_instance"); err != nil {
+		t.Fatalf("RocketMQ anchors with DMS and RocketMQ should pass: %v", err)
+	}
+	rocketDMSOnly := []model.DocFileChange{
+		{Path: "docs/zh-cn/best-practices/dms/rocketmq/basic_instance.md", Content: stringsReplace(rocketZH, "DMS RocketMQ基础实例最佳实践源码参考", "DMS基础实例最佳实践源码参考")},
+		{Path: "docs/en-us/best-practices/dms/rocketmq/basic_instance.md", Content: stringsReplace(rocketEN, "Best Practice Source Code Reference For DMS RocketMQ Basic Instance", "Best Practice Source Code Reference For DMS Basic Instance")},
+	}
+	if err := ai.ValidatePracticeBodies(rocketDMSOnly, "dms", "rocketmq/basic_instance"); err == nil {
+		t.Fatal("expected nested RocketMQ source anchors without RocketMQ to fail")
+	}
 }
 
 func TestValidateCreatedCategoryIndexes(t *testing.T) {
@@ -579,6 +627,22 @@ This section provides best practices for deploying AAD instances using Terraform
 	}
 	if err := ai.ValidateCreatedCategoryIndexes(aliasHeading); err == nil {
 		t.Fatal("expected created English index with Best Practice List to fail")
+	}
+
+	leftoverData := []model.DocFileChange{
+		{Path: "docs/zh-cn/best-practices/anti-ddos/index.md", Action: "create", Content: stringsReplace(okZH, "包括弹性公网IP和防护配置。", "包括可用区列表查询数据源（data.）。")},
+		{Path: "docs/en-us/best-practices/anti-ddos/index.md", Action: "create", Content: stringsReplace(okEN, "including Elastic IP and protection configuration.", "including Availability Zones Query Data Source (data.).")},
+	}
+	if err := ai.ValidateCreatedCategoryIndexes(leftoverData); err == nil {
+		t.Fatal("expected created index one-liner with leftover data. to fail")
+	}
+
+	resourceType := []model.DocFileChange{
+		{Path: "docs/zh-cn/best-practices/anti-ddos/index.md", Action: "create", Content: stringsReplace(okZH, "包括弹性公网IP和防护配置。", "包括防护配置（huaweicloud_antiddos）。")},
+		{Path: "docs/en-us/best-practices/anti-ddos/index.md", Action: "create", Content: okEN},
+	}
+	if err := ai.ValidateCreatedCategoryIndexes(resourceType); err == nil {
+		t.Fatal("expected created index one-liner with huaweicloud_ resource type to fail")
 	}
 }
 
