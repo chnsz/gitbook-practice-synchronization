@@ -48,6 +48,10 @@ func TestBuildPRBody(t *testing.T) {
 		"English body:",
 		"Skill `best-practice-doc` + `DeepSeek`",
 		"Best Practice Source Code Reference For {ServiceName} {PracticeObject}",
+		"Kafka",
+		"RabbitMQ",
+		"RocketMQ",
+		"leftover `data.`",
 		"gitbook-practice-synchronization",
 	}
 	for _, n := range needles {

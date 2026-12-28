@@ -1,7 +1,7 @@
 ---
 name: best-practice-doc
 description: 从 B 仓 examples 生成中英双语文档并 PR 到 C 仓（仓库由环境变量 / 配置指定，勿写死）
-version: "0.3.14"
+version: "0.3.15"
 # B/C 具体仓库不在此写死。运行时由必填环境变量 B_REPO / C_REPO（及 .env）注入。
 role_b: source examples repo（B_REPO, B_EXAMPLES_PATH, B_DEFAULT_BRANCH）
 role_c: docs + PR target repo（C_REPO, C_DOCS_ROOT, C_DEFAULT_BRANCH）
@@ -29,10 +29,10 @@ B/C 的 owner/name、默认分支均以**当前运行配置为准**，本文件�
 |------|------|------|------|
 | **1** | **create** | `docs/zh-cn/best-practices/{service}/{practice}.md` | 中文版最佳实践正文 |
 | **2** | **create** | `docs/en-us/best-practices/{service}/{practice}.md` | 英文版最佳实践正文（与中文同一 `{service}/{practice}`） |
-| **3** | **create** 或 **update** | `docs/en-us/best-practices/{service}/index.md` | 英文分类页：**新建**须按「分类 index.md 规范」写满（对齐 Anti-DDoS，禁止精简版），列表标题必须是 `## Best Practices List`；已存在则在现有列表标题下按 **英文实践标题（H1）字母序** 插入本条（含一句话说明）。已有 `###` 分组时保留分组 |
+| **3** | **create** 或 **update** | `docs/en-us/best-practices/{service}/index.md` | 英文分类页：**新建**须按「分类 index.md 规范」写满（对齐 Anti-DDoS，禁止精简版），列表标题必须是 `## Best Practices List`；已存在则在现有列表标题下按 **英文实践标题（H1）字母序** 插入本条（含一句话说明）。有子产品时使用 `###` 分组；已有分组时保留分组 |
 | **4** | **update** | `docs/en-us/best-practices/README.md` | 英文文档导航：按服务目录名字母序插入；**标题与简介必须从英文 `index.md` 截取**（规则见「README 导航条目规范」）。禁止占位句。新服务必做；已有服务仅新增实践时可跳过 |
 | **5** | **update** | `docs/en-us/SUMMARY.md` | 英文 TOC：**一定存在**，只定点插入。已有服务 → 在该服务块内按 **英文实践标题（H1）字母序** 插入实践链接（**Introduction/`index.md` 始终置顶，不参与排序**）；**新增服务** → 再按服务目录名字母序插入「服务节点 + Introduction + 本实践」 |
-| **6** | **create** 或 **update** | `docs/zh-cn/best-practices/{service}/index.md` | 中文分类页：**新建**须按「分类 index.md 规范」写满（与英文同等篇幅）；已存在则插入列表项，**顺序跟随英文 index**（同一 `{practice}.md` 顺序）。已有 `###` 分组时保留分组 |
+| **6** | **create** 或 **update** | `docs/zh-cn/best-practices/{service}/index.md` | 中文分类页：**新建**须按「分类 index.md 规范」写满（与英文同等篇幅）；已存在则插入列表项，**顺序跟随英文 index**（同一 `{practice}.md` 顺序）。有子产品时使用 `###` 分组；已有分组时保留分组 |
 | **7** | **update** | `docs/zh-cn/best-practices/README.md` | 中文文档导航：顺序跟随英文；**标题与简介必须从中文 `index.md` 截取**（规则见下节「README 导航条目规范」）。禁止占位句。新服务必做；已有服务仅新增实践时可跳过 |
 | **8** | **update** | `docs/zh-cn/SUMMARY.md` | 中文 TOC：**一定存在**，只定点插入。结构/相对位置与英文 SUMMARY **对齐**（同一 `{service}/{practice}` 链接路径顺序；**新增服务**时同步插入服务块） |
 
@@ -135,7 +135,7 @@ B/C 的 owner/name、默认分支均以**当前运行配置为准**，本文件�
 
 ## 中文正文结构（步骤 1，固定标题顺序）
 
-对齐 `docs/zh-cn/best-practices/anti-ddos/basic.md`、`ecs/simple_instance.md` 与 `templates/best_practice_template.md`。英文正文对齐 `templates/best_practice_template_en.md`。章节结构可参考现网样例；region 注释、数据源 `data.` 前缀和源码锚文本以本 Skill 固定句为准，不要照抄现网英文短注释或 DEH 缺服务名的锚文本。
+对齐 `docs/zh-cn/best-practices/anti-ddos/basic.md`、`ecs/simple_instance.md` 与 `templates/best_practice_template.md`。英文正文对齐 `templates/best_practice_template_en.md`。章节结构可参考现网样例；region 注释、数据源 `data.` 前缀和源码锚文本以本 Skill 固定句为准。
 
 ### 标题与命名（与现网一致）
 
@@ -208,14 +208,14 @@ H2 **始终**写 `## 相关资源/数据源`，不随是否存在 data source / 
 - 源码目录链接，锚文本：`[{服务名}{场景}最佳实践源码参考](https://github.com/{B_REPO}/tree/{B_DEFAULT_BRANCH}/examples/{b_service}/{b_practice})`  
   - `{B_REPO}` / `{B_DEFAULT_BRANCH}` 取自当前运行配置（勿写死某一组织/仓库）  
   - **正确形态：** `[Anti-DDoS基础防护最佳实践源码参考](...)`、`[AAD黑白名单最佳实践源码参考](...)`、`[DMS Kafka实例配置最佳实践源码参考](...)`  
-  - **错误：** 英文锚文本、仅写 `源码参考`、缺服务名（如 `实例配置最佳实践源码参考`、`查询资源配额最佳实践源码参考`）  
-  - 注意：源码锚文本必须含服务名 + 场景 +「最佳实践源码参考」；**不等于**把「最佳实践」写进正文 H1。嵌套 DMS 实践须含 `DMS`
+  - **错误：** 英文锚文本、仅写 `源码参考`、缺服务名（如 `实例配置最佳实践源码参考`、`查询资源配额最佳实践源码参考`）、嵌套 Kafka 实践只写 `DMS实例配置最佳实践源码参考`
+  - 注意：源码锚文本必须含服务名 + 场景 +「最佳实践源码参考」；**不等于**把「最佳实践」写进正文 H1。嵌套 DMS 实践须含 `DMS` 和对应子产品名 `Kafka` / `RabbitMQ` / `RocketMQ`
 
 ---
 
 ## 英文正文结构（步骤 2，固定标题顺序）
 
-对齐 `docs/en-us/best-practices/anti-ddos/basic.md`、`ecs/simple_instance.md` 与 `templates/best_practice_template_en.md`（与中文镜像）。章节结构可参考现网样例；region 注释、数据源 `data.` 前缀和源码锚文本以本 Skill 固定句为准，不要照抄现网英文 `defaults to` 短注释，也不要照抄 DEH 缺服务名的源码锚文本。
+对齐 `docs/en-us/best-practices/anti-ddos/basic.md`、`ecs/simple_instance.md` 与 `templates/best_practice_template_en.md`（与中文镜像）。章节结构可参考现网样例；region 注释、数据源 `data.` 前缀和源码锚文本以本 Skill 固定句为准。
 
 ### Title and naming
 
@@ -292,6 +292,7 @@ Use clear product display names, e.g. `[Advanced Anti-DDoS Instance (huaweicloud
   - **Wrong:**  
     `Best Practice Source Code Reference For Deploy Black/White Lists`（多了 H1 的 `Deploy`，缺服务名）  
     `Best Practice Source Code Reference For Instance Configuration`（缺服务名）  
+    `Best Practice Source Code Reference For DMS Instance Configuration`（嵌套 Kafka 实践缺子产品名）  
     `Best Practice Source Code Reference For Query Resource Quota`（缺服务名）  
     `AAD Black/White Lists Best Practice Source Code Reference`（语序颠倒）  
     `Best practice source code reference for ...`（大小写错误）
@@ -304,7 +305,7 @@ Use clear product display names, e.g. `[Advanced Anti-DDoS Instance (huaweicloud
 > 权威对照：本 Skill、本仓库 `templates/category_index*.md`，以及 C 仓现网分类页样例（如 `docs/{zh-cn|en-us}/best-practices/anti-ddos/index.md`）。若 C 仓旧模板与本 Skill 冲突，以本 Skill 为准。  
 > **禁止**生成曾出现的精简版 index（见文末「错误示例」）。
 
-仅 **服务目录首次出现** 时 `create` 全文；新建英文分类页的列表标题必须是 `## Best Practices List`，禁止写成 `## Best Practice List`。已有服务只 **update**「最佳实践列表 / Best Practices List」中的一条（含链接 + 一句话说明）。已有 `###` 分组时保留分组，把新条目插入匹配的分组。编排层仍能识别现网尚未改名的 `## Best Practice List`，以便在改名完成前插入条目；生成新建页时不要沿用该旧标题。
+仅 **服务目录首次出现** 时 `create` 全文；新建英文分类页的列表标题必须是 `## Best Practices List`，禁止写成 `## Best Practice List`。已有服务只 **update**「最佳实践列表 / Best Practices List」中的一条（含链接 + 一句话说明）。有子产品时使用 `###` 分组；已有 `###` 分组时保留分组，把新条目插入匹配的分组。一句话说明只写产品语义，不要写 `huaweicloud_` 或残留的 `data.`。
 
 ### 英文（步骤 3）固定骨架与内容量
 
@@ -338,7 +339,7 @@ This section contains the following best practices:
 | `## Best Practices Overview` | **必须两段**，套用下列句式（仅替换服务名与资源表述，勿自行改写成一句短述）： |
 | | ① `This section provides best practice examples for using Terraform to automatically deploy and manage Huawei Cloud {Name}, helping you understand how to efficiently manage cloud {Name} … resources using Infrastructure as Code (IaC).` |
 | | ② `Through the best practices in this section, you can learn the main deployment processes for {Name} … resources. These best practices will help you quickly get started with automated {Name} deployment and lay a solid foundation for subsequent {Name} management and operation work.` |
-| `## Best Practices List` | 固定导语一行：`This section contains the following best practices:`。列表用 `*`。每条格式：`* [{与英文正文 H1 完全一致的标题}](file.md) - {一句话说明}`。**标题必须是 `Deploy …`**。一句话说明须对齐有价值现网写法，模板为：`Introduces how to use Terraform to automatically {H1 首字母小写}[, including {资源/步骤归类}, …].`。**正确示例：** `Introduces how to use Terraform to automatically deploy DCS master-standby Redis instances, including VPC creation, instance configuration, backup policy, and whitelist management.`。**禁止**弱占位：`Introduces how to use Terraform to automate «Deploy …».` / `automate Deploy …`（无 including、无资源归类）；**禁止**书名号/引号包裹标题（`«»`/`《》`/`「」`） |
+| `## Best Practices List` | 固定导语一行：`This section contains the following best practices:`。列表用 `*`。每条格式：`* [{与英文正文 H1 完全一致的标题}](file.md) - {一句话说明}`。**标题必须是 `Deploy …`**。一句话说明须对齐有价值现网写法，模板为：`Introduces how to use Terraform to automatically {H1 首字母小写}[, including {资源/步骤归类}, …].`。**正确示例：** `Introduces how to use Terraform to automatically deploy DCS master-standby Redis instances, including VPC creation, instance configuration, backup policy, and whitelist management.`。**禁止**弱占位：`Introduces how to use Terraform to automate «Deploy …».` / `automate Deploy …`（无 including、无资源归类）；**禁止**书名号/引号包裹标题（`«»`/`《》`/`「」`）；**禁止**写 `huaweicloud_` 或残留的 `data.`。有子产品时使用 `###` 分组 |
 | `## Reference Materials` | 两条：① 华为云该产品 Supports index；② **固定** `[Terraform Official Documentation](https://www.terraform.io/docs/index.html)`。**不要**在 index 放 Provider 文档链接（Provider 属于实践正文 Reference Information） |
 
 ### 中文（步骤 6）固定骨架与内容量
@@ -371,7 +372,7 @@ This section contains the following best practices:
 | `# 简介` | 固定两字标题 |
 | `## 什么是…` | **至少两段**产品介绍（对齐中文 Anti-DDoS），可引用华为云 Supports 语义，勿编造不存在的计费/规格细节 |
 | `## 最佳实践简述` | **必须两段**：① `本章节提供了使用Terraform自动化部署和管理华为云{全称}（{简称}）的最佳实践示例，帮助您了解如何利用Infrastructure as Code（IaC）的方式高效地管理云上的{简称}…资源。` ② `通过本章节的最佳实践，您可以学习到主要的{简称}…资源的部署流程，这些最佳实践将帮助您快速上手{简称}的自动化部署，并为后续的…管理和运维工作奠定坚实基础。` |
-| `## 最佳实践列表` | 固定导语：`本章节包含以下最佳实践：`。每条格式：`* [{与中文正文 H1 完全一致的标题}](file.md) - {一句话说明}`。**标题必须是 `部署…`**。一句话说明模板：`介绍如何使用Terraform自动化{H1}[，包括{资源/步骤归类}、…]。`。**正确示例：** `介绍如何使用Terraform自动化部署DCS主备Redis实例，包括VPC创建、实例配置、备份策略和白名单管理。`。**禁止**弱占位：`介绍如何使用Terraform自动化完成「部署…」。`（无「包括」、无资源归类）；**禁止**在「包括」中写 Terraform 资源类型名（如 `huaweicloud_dcs_custom_template` / `（huaweicloud_…）`）；顺序与英文 index 一致 |
+| `## 最佳实践列表` | 固定导语：`本章节包含以下最佳实践：`。每条格式：`* [{与中文正文 H1 完全一致的标题}](file.md) - {一句话说明}`。**标题必须是 `部署…`**。一句话说明模板：`介绍如何使用Terraform自动化{H1}[，包括{资源/步骤归类}、…]。`。**正确示例：** `介绍如何使用Terraform自动化部署DCS主备Redis实例，包括VPC创建、实例配置、备份策略和白名单管理。`。**禁止**弱占位：`介绍如何使用Terraform自动化完成「部署…」。`（无「包括」、无资源归类）；**禁止**在「包括」中写 Terraform 资源类型名（如 `huaweicloud_dcs_custom_template` / `（huaweicloud_…）`）或残留的 `data.`；有子产品时使用 `###` 分组；顺序与英文 index 一致 |
 | `## 参考资料` | 产品文档 + **固定** Terraform 官方文档；不要用 Provider 文档替代第二条 |
 
 ### 错误示例（AAD 精简版 — 禁止再现）

@@ -395,12 +395,7 @@ func canonicalIndexListHeading(loc LocaleStrings) string {
 }
 
 func indexListHeadingCandidates(loc LocaleStrings) []string {
-	canonical := canonicalIndexListHeading(loc)
-	out := []string{canonical}
-	if canonical == "## Best Practices List" {
-		out = append(out, "## Best Practice List")
-	}
-	return out
+	return []string{canonicalIndexListHeading(loc)}
 }
 
 func findIndexListHeading(lines []string, loc LocaleStrings) int {

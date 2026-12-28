@@ -34,14 +34,16 @@ A new best practice appeared under B repo `examples/` that is not yet covered in
 - [ ] Data source display names include the `data.` prefix
 - [ ] Prepare link depth matches the practice directory; tfvars step title includes `（可选）` / `Required … (Optional)`
 - [ ] Every HCL block without `region` uses the full inheritance comment; EN uses `inherits the region specified in the current provider block`
-- [ ] Source-link anchors include the service name: ZH `{服务名}{场景}最佳实践源码参考`; EN `Best Practice Source Code Reference For {ServiceName} {PracticeObject}` (**no** `Deploy`)
+- [ ] Source-link anchors include the service name: ZH `{服务名}{场景}最佳实践源码参考`; EN `Best Practice Source Code Reference For {ServiceName} {PracticeObject}` (**no** `Deploy`); nested DMS practices also include `Kafka`, `RabbitMQ`, or `RocketMQ`
 - [ ] HCL matches source scripts; no real AK/SK/passwords (placeholders are OK)
 - [ ] No duplicate `variable "name"` across operation steps
 
 ### Navigation and index (EN first, then ZH follows EN order)
 
-- [ ] Updated EN `index.md` / `SUMMARY.md` (and README if new service)
+- [ ] Updated EN `index.md` / `SUMMARY.md` (and README if new service); new EN category pages use `## Best Practices List`
 - [ ] Updated ZH `index.md` / `SUMMARY.md` (and README if new service) aligned with EN order
+- [ ] Category-page one-liners use product language only; no `huaweicloud_` or leftover `data.`
+- [ ] Existing `###` sub-product groups are preserved
 - [ ] No destructive rewrite of either `SUMMARY.md`
 
 ### Before merge

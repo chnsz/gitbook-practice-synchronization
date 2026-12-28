@@ -147,6 +147,17 @@ func TestIsWeakOneLinerRejectsResourceType(t *testing.T) {
 	}
 }
 
+func TestIsWeakOneLinerRejectsLeftoverDataPrefix(t *testing.T) {
+	en := `Introduces how to use Terraform to automatically query availability zones, including Availability Zones Query Data Source (data.).`
+	if !nav.IsWeakOneLiner(en) {
+		t.Fatal("one-liner with leftover (data.) must be weak")
+	}
+	zh := `介绍如何使用Terraform自动化查询可用区，包括可用区列表查询数据源（data.）。`
+	if !nav.IsWeakOneLiner(zh) {
+		t.Fatal("one-liner with leftover （data.） must be weak")
+	}
+}
+
 func TestOneLinerFromIndexList(t *testing.T) {
 	idx := `## Best Practices List
 

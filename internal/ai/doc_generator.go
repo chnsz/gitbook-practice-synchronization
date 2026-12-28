@@ -437,7 +437,7 @@ Reply with ONE JSON object only. Fix both language bodies:
 - Required sections: ZH 应用场景/操作步骤/参考信息; EN Application Scenario / Operation Steps / Reference Information
 - tfvars step title must include （可选） / Required … (Optional)
 - Each variable name may be declared only once
-- Source anchors must include the service name: ZH {服务名}{场景}最佳实践源码参考; EN Best Practice Source Code Reference For {ServiceName} {PracticeObject} without Deploy
+- Source anchors must include the service name: ZH {服务名}{场景}最佳实践源码参考; EN Best Practice Source Code Reference For {ServiceName} {PracticeObject} without Deploy; nested DMS practices must also include Kafka, RabbitMQ, or RocketMQ
 - Data source display names must include the data. prefix
 - Application Scenario lead-in: ZH 本最佳实践将介绍如何使用Terraform; EN This best practice will introduce how to use Terraform
 - Every HCL block without region must use the full region inheritance comment; EN must use inherits the region specified in the current provider block

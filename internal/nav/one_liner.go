@@ -61,7 +61,7 @@ func LowerFirst(s string) string {
 }
 
 // IsWeakOneLiner reports placeholder blurbs (quoted title / "automate Title" without including /
-// or raw Terraform resource type tokens that existing C-repo index lines never show).
+// raw Terraform resource type tokens, or leftover data. prefixes that existing C-repo index lines never show).
 func IsWeakOneLiner(s string) bool {
 	s = strings.TrimSpace(s)
 	if s == "" {
@@ -71,6 +71,9 @@ func IsWeakOneLiner(s string) bool {
 		return true
 	}
 	if huaweicloudTokenRe.MatchString(s) {
+		return true
+	}
+	if strings.Contains(s, "data.") {
 		return true
 	}
 	lower := strings.ToLower(s)
