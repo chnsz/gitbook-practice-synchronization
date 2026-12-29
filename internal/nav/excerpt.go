@@ -6,15 +6,18 @@ import (
 	"unicode/utf8"
 )
 
-// Prefer keeping the full first paragraph under "## What is / 什么是".
-// Only trim when that paragraph is unusually long (e.g. Anti-DDoS EN).
-// History: max=450 caused AAD EN (459 runes) to collapse to a 92-rune first
-// sentence while ZH (~160) kept the full paragraph — README looked "broken" on EN only.
-const readmeBlurbMaxRunes = 600
+// README blurbs stay short so readers can scan the service quickly.
+// Keep the first two complete sentences from "## What is / 什么是" when they
+// fit the locale budget; otherwise fall back to as many complete sentences as fit.
+const (
+	readmeBlurbMaxRunesZH = 200
+	readmeBlurbMaxRunesEN = 320
+	readmeBlurbSentences  = 2
+)
 
 // ReadmeNavFromIndex derives README heading + blurb from a service index.md.
-// Blurb = first paragraph under "## What is …" / "## 什么是…", optionally
-// trimmed to as many complete sentences as fit in readmeBlurbMaxRunes.
+// Blurb = first two sentences under "## What is …" / "## 什么是…", optionally
+// trimmed to as many complete sentences as fit in the locale rune budget.
 func ReadmeNavFromIndex(indexContent string, loc LocaleStrings, fallbackLabel string) (heading, blurb string) {
 	name := ServiceNameFromIndex(indexContent, loc)
 	if name == "" {
@@ -58,15 +61,21 @@ func ExcerptWhatIsParagraph(content string, loc LocaleStrings) string {
 		return ""
 	}
 	para = collapseSpace(para)
-	if utf8.RuneCountInString(para) <= readmeBlurbMaxRunes {
-		return para
+	maxRunes := readmeBlurbMaxRunes(loc)
+	if two := firstNSentences(para, loc.SentenceEnd, readmeBlurbSentences); two != "" && utf8.RuneCountInString(two) <= maxRunes {
+		return two
 	}
-	// Keep as many complete sentences as fit (not only the first — short EN
-	// openers like "… Huawei Cloud." must not wipe the rest of the paragraph).
-	if packed := packSentences(para, loc.SentenceEnd, readmeBlurbMaxRunes); packed != "" {
+	if packed := packSentences(para, loc.SentenceEnd, maxRunes); packed != "" {
 		return packed
 	}
-	return truncateRunes(para, readmeBlurbMaxRunes)
+	return truncateRunes(para, maxRunes)
+}
+
+func readmeBlurbMaxRunes(loc LocaleStrings) int {
+	if loc.SentenceEnd == ZhCN.SentenceEnd || loc.IntroLabel == ZhCN.IntroLabel {
+		return readmeBlurbMaxRunesZH
+	}
+	return readmeBlurbMaxRunesEN
 }
 
 func firstWhatIsParagraph(content string) string {
@@ -116,11 +125,8 @@ func packSentences(s, preferredEnd string, maxRunes int) string {
 	ends := sentenceEndRunes(preferredEnd)
 	runes := []rune(s)
 	var lastEnd int // exclusive index after a sentence ender
-	for i, r := range runes {
-		if !isSentenceEnd(r, ends) {
-			continue
-		}
-		if i+1 < len(runes) && !unicode.IsSpace(runes[i+1]) {
+	for i := range runes {
+		if !sentenceEndedAt(runes, i, ends) {
 			continue
 		}
 		end := i + 1
@@ -143,15 +149,45 @@ func firstSentence(s, preferredEnd string) string {
 	// return only the first sentence from packed
 	ends := sentenceEndRunes(preferredEnd)
 	runes := []rune(packed)
-	for i, r := range runes {
-		if !isSentenceEnd(r, ends) {
-			continue
-		}
-		if i+1 >= len(runes) || unicode.IsSpace(runes[i+1]) {
+	for i := range runes {
+		if sentenceEndedAt(runes, i, ends) {
 			return strings.TrimSpace(string(runes[:i+1]))
 		}
 	}
 	return packed
+}
+
+func firstNSentences(s, preferredEnd string, n int) string {
+	if n <= 0 {
+		return ""
+	}
+	ends := sentenceEndRunes(preferredEnd)
+	runes := []rune(s)
+	count := 0
+	for i := range runes {
+		if !sentenceEndedAt(runes, i, ends) {
+			continue
+		}
+		count++
+		if count == n {
+			return strings.TrimSpace(string(runes[:i+1]))
+		}
+	}
+	if count == 0 {
+		return ""
+	}
+	return strings.TrimSpace(s)
+}
+
+func sentenceEndedAt(runes []rune, i int, ends []rune) bool {
+	if i < 0 || i >= len(runes) || !isSentenceEnd(runes[i], ends) {
+		return false
+	}
+	switch runes[i] {
+	case '。', '！', '？':
+		return true
+	}
+	return i+1 >= len(runes) || unicode.IsSpace(runes[i+1])
 }
 
 func sentenceEndRunes(preferredEnd string) []rune {
