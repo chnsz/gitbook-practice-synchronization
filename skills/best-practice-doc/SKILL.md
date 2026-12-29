@@ -1,7 +1,7 @@
 ---
 name: best-practice-doc
 description: 从 B 仓 examples 生成中英双语文档并 PR 到 C 仓（仓库由环境变量 / 配置指定，勿写死）
-version: "0.3.15"
+version: "0.3.16"
 # B/C 具体仓库不在此写死。运行时由必填环境变量 B_REPO / C_REPO（及 .env）注入。
 role_b: source examples repo（B_REPO, B_EXAMPLES_PATH, B_DEFAULT_BRANCH）
 role_c: docs + PR target repo（C_REPO, C_DOCS_ROOT, C_DEFAULT_BRANCH）
@@ -74,8 +74,8 @@ B/C 的 owner/name、默认分支均以**当前运行配置为准**，本文件�
 
 - **标题**：`{Name from ## What is …} Best Practices`  
   例：`### [Anti-DDoS Best Practices](anti-ddos/index.md)`、`### [Application Operations Management (AOM) Best Practices](aom/index.md)`
-- **简介**：取英文 `index.md` 中 `## What is …` 下**第一段全文**（编排层截取；仅当整段异常长时才按句边界裁到长度上限，**禁止**因首句很短就丢掉整段）。正确示例须含产品能力描述，而非一句 `… provided by Huawei Cloud.`
-- **禁止**：`AAD Terraform best practices.`、`XXX related best practices.`、仅首句残缺简介等占位/过度截断
+- **简介**：取英文 `index.md` 中 `## What is …` 下第一段的**前两句完整句**。两句合计不超过 **320** 字符；超出时回退到上限内的完整句子。简介只介绍当前服务是什么、核心能力是什么，便于读者快速浏览。正确示例须含产品定义，而非一句空泛的 `… provided by Huawei Cloud.`
+- **禁止**：`AAD Terraform best practices.`、`XXX related best practices.`、半句截断、把分类页整段产品介绍原样搬进 README
 
 #### 中文（与英文同一问题，必须同等遵守）
 
@@ -84,14 +84,14 @@ B/C 的 owner/name、默认分支均以**当前运行配置为准**，本文件�
   - `### [Anti-DDoS最佳实践](anti-ddos/index.md)`  
   - `### [应用运维管理（AOM）最佳实践](aom/index.md)`  
   - `### [DDoS高防（AAD）最佳实践](aad/index.md)`
-- **简介**：取中文 `index.md` 中 `## 什么是…` 下**第一段全文**（过长才按句裁剪），须是产品介绍，不是实践列表说明  
+- **简介**：取中文 `index.md` 中 `## 什么是…` 下第一段的**前两句完整句**。两句合计不超过 **200** 字符；超出时回退到上限内的完整句子。须是产品介绍，不是实践列表说明  
   **正确示例（对齐 Anti-DDoS / AAD）：**  
   `DDoS高防（Advanced Anti-DDoS，AAD）是华为云提供的专业DDoS防护服务，旨在保护互联网服务器和应用免受分布式拒绝服务（DDoS）攻击及其他恶意流量的影响。AAD提供全面的防护能力，包括DDoS流量清洗、CC（Challenge Collapsar）攻击防护和智能流量分析，确保在线服务的可用性和稳定性。`  
   **错误示例（禁止）：**  
   - `AAD 相关 Terraform 最佳实践。`  
   - `DDoS高防 Terraform 最佳实践。`  
   - `介绍如何使用 Terraform 完成本实践。`
-- 中英 README 简介应语义对齐、篇幅相当；**不得**中文整段、英文只剩首句（曾出现过英文过度截断问题）。
+- 中英 README 简介应语义对齐、篇幅相当。英文两句超过 320 字符时可以只保留首句，但首句必须仍是完整的产品定义。
 
 ---
 
@@ -109,7 +109,7 @@ B/C 的 owner/name、默认分支均以**当前运行配置为准**，本文件�
   `Best Practice Source Code Reference For {ServiceName} {PracticeObject}`，  
   例如 `Best Practice Source Code Reference For AAD Black/White Lists`；  
   **禁止**写成 `{title} Best Practice Source Code Reference`，也**禁止**把正文 H1 的 `Deploy` 写进锚文本（错误：`… For Deploy Black/White Lists`）。
-- 中文 / 英文 `best-practices/README.md` 新增服务条目的简介必须从对应 `index.md` 的「什么是 / What is」首段截取，  
+- 中文 / 英文 `best-practices/README.md` 新增服务条目的简介必须从对应 `index.md` 的「什么是 / What is」首段截取前两句，并遵守中文 200 / 英文 320 的长度上限，  
   禁止 `AAD 相关 Terraform 最佳实践。` / `AAD Terraform best practices.` 等占位句。
 - 新建服务的 `index.md` 禁止精简版（单段 What is、一句 Overview、无列表导语/无条目说明、参考资料写成 Provider 文档）。
 - 正文 H1 / index 列表标题禁止写成 `AAD黑白名单最佳实践`、`AAD Black/White Lists`（缺 Deploy/部署、或中文带「最佳实践」后缀）；须对齐 `部署…` / `Deploy …`。
